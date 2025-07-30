@@ -113,11 +113,22 @@ Creates static files in `out/` directory for deployment to Netlify, Vercel, or a
 
 ISC License - see LICENSE file for details.
 
+## 📚 Documentation
+
+For comprehensive documentation, see the [docs/](./docs/) directory:
+
+- **[Getting Started](./docs/development/getting-started.md)** - Setup and development guide
+- **[Architecture Overview](./docs/development/architecture.md)** - System design and patterns  
+- **[Component System](./docs/development/component-system.md)** - Component usage and patterns
+- **[Tool Development](./docs/development/tool-development.md)** - Adding new tools
+- **[Game Systems](./docs/game-systems/)** - Dice mechanics and data structures
+- **[Deployment](./docs/deployment/)** - Build and deployment instructions
+
 ## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch
-3. Follow component development guidelines
+3. Follow the [development guidelines](./docs/development/getting-started.md)
 4. Ensure accessibility compliance
 5. Test on mobile and desktop
 6. Submit a pull request

@@ -1,0 +1,17 @@
+# Daggerheart DM Tools Brownfield Architecture Document
+
+## Sections
+
+- [Introduction](./introduction.md)
+- [Quick Reference - Key Files and Entry Points](./quick-reference-key-files-and-entry-points.md)
+- [High Level Architecture](./high-level-architecture.md)
+- [Source Tree and Module Organization](./source-tree-and-module-organization.md)
+- [Data Models and APIs](./data-models-and-apis.md)
+- [Technical Debt and Known Issues](./technical-debt-and-known-issues.md)
+- [Integration Points and External Dependencies](./integration-points-and-external-dependencies.md)
+- [Development and Deployment](./development-and-deployment.md)
+- [Testing Reality](./testing-reality.md)
+- [Critical Constraints for AI Agents](./critical-constraints-for-ai-agents.md)
+- [Common Patterns for AI Agents](./common-patterns-for-ai-agents.md)
+- [Performance and Mobile Considerations](./performance-and-mobile-considerations.md)
+- [Appendix - Useful Commands and Scripts](./appendix-useful-commands-and-scripts.md) 

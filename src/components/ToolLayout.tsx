@@ -109,7 +109,7 @@ export default function ToolLayout({ children, currentToolId }: ToolLayoutProps)
       </div>
 
       {/* Tool Content */}
-      <div className="relative">
+      <div className="relative flex justify-center items-center">
         {children}
       </div>
 

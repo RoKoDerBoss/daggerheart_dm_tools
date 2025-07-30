@@ -126,7 +126,7 @@ export default function BattlePointsCalculatorComponent({}: BattlePointsCalculat
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-[65vw] mx-auto">
       {/* Header */}
       <div className="text-center -mt-2">
         <p className="text-lg text-muted-foreground-foreground italic leading-relaxed max-w-2xl mx-auto">

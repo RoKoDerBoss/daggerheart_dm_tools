@@ -4,6 +4,7 @@
 This is a Next.js web application for Daggerheart RPG Dungeon Masters, providing tools for monster generation, loot creation, and encounter building.
 
 ## Code Style & Standards
+- prevent/avoid code duplication and abstract components, classes, etc. whenever possible and needed
 
 ### TypeScript/React
 - Use TypeScript for all new files
@@ -23,6 +24,7 @@ This is a Next.js web application for Daggerheart RPG Dungeon Masters, providing
 - Use default exports for page components
 - Use named exports for utility components
 - Follow the pattern: imports → interfaces → component → export
+- always use existing components and make variations, if needed
 
 ### Mobile Responsiveness
 - Always consider mobile users first
@@ -42,12 +44,23 @@ This is a Next.js web application for Daggerheart RPG Dungeon Masters, providing
 - Data in src/data/
 - Types should be properly exported and imported
 
+### Documentation Organization
+- ALL documentation files (.md) MUST be placed in the docs/ directory
+- Use appropriate subdirectories in docs/:
+  - docs/development/ - Development guides, architecture, component docs
+  - docs/game-systems/ - Game mechanics, dice systems, data structures
+  - docs/deployment/ - Build and deployment instructions
+  - docs/reports/ - Analysis, validation, and audit reports
+  - docs/project-management/ - Feature ideas, planning documents
+- NEVER create .md files in root directory or scattered locations
+- Update docs/README.md navigation when adding new documentation
+- Follow existing documentation patterns and structure
+
 ## When Making Changes
 1. Preserve existing functionality
 2. Maintain mobile responsiveness
 3. Follow the established color scheme (gold accent, dark purple theme)
 4. Add proper TypeScript types
-5. Consider accessibility (proper ARIA labels, semantic HTML)
 
 ## Performance
 - Use React.memo() for expensive components

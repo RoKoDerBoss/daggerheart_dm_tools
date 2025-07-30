@@ -96,6 +96,25 @@ export const TOOLS_REGISTRY: Record<string, Tool> = {
       'Roll history and saved combinations',
       'Quick access to common Daggerheart rolls'
     ]
+  },
+  'encounter-builder': {
+    id: 'encounter-builder',
+    name: 'Encounter Builder',
+    description: 'Build and manage encounters with monster tracking, battle points, fear management, and real-time combat tools.',
+    icon: '⚔️',
+    category: TOOL_CATEGORIES.COMBAT,
+    status: 'beta',
+    features: [
+      'Real-time battle point calculation and budget tracking',
+      'Monster HP/Stress tracking with visual indicators',
+      'Status effect management with color-coded badges',
+      'Fear tracker with streaming popout for players',
+      'Encounter export/import with printable format',
+      'Undo/redo functionality for all actions',
+      'Mobile-responsive design with touch controls',
+      'Dice rolling integration for monster actions'
+    ],
+    component: 'EncounterBuilderComponent'
   }
 }
 

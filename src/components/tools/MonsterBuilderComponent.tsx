@@ -21,6 +21,7 @@ import { QuestionTooltip, TooltipProvider } from '@/components/FantasyTooltip'
 import { FantasyCard, FantasyCardContent } from "@/components/FantasyCard"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DiceRoller } from '../DiceRoller'
+import MonsterStatBlock from '../MonsterStatBlock'
 
 export default function MonsterBuilderComponent() {
   const [selectedTier, setSelectedTier] = useState<Tier>(1)
@@ -31,8 +32,7 @@ export default function MonsterBuilderComponent() {
   const [isBulkMode, setIsBulkMode] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
 
-  const [expandedFeatures, setExpandedFeatures] = useState<Set<string>>(new Set())
-  const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set())
+
   const [showResetConfirmation, setShowResetConfirmation] = useState(false)
   
   const monsterDisplayRef = useRef<HTMLDivElement>(null)
@@ -49,7 +49,6 @@ export default function MonsterBuilderComponent() {
         setCurrentMonster(monster)
         setGeneratedMonsters([])
       }
-      setExpandedFeatures(new Set())
       
       // Scroll to monster display after generation with smooth animation
       setTimeout(() => {
@@ -85,7 +84,6 @@ export default function MonsterBuilderComponent() {
   const handleReset = () => {
     setCurrentMonster(null)
     setGeneratedMonsters([])
-    setExpandedFeatures(new Set())
     setShowResetConfirmation(false)
   }
 
@@ -103,26 +101,7 @@ HP: ${monster.stats.hitpoints} | Stress: ${monster.stats.stress}`
     })
   }
 
-  const toggleFeatureExpansion = (featureKey: string) => {
-    const newExpanded = new Set(expandedFeatures)
-    if (newExpanded.has(featureKey)) {
-      newExpanded.delete(featureKey)
-    } else {
-      newExpanded.add(featureKey)
-    }
-    setExpandedFeatures(newExpanded)
-  }
 
-  const toggleDropdown = (featureKey: string) => {
-    const newOpen = new Set(openDropdowns)
-    if (newOpen.has(featureKey)) {
-      newOpen.delete(featureKey)
-    } else {
-      newOpen.clear() // Close all other dropdowns
-      newOpen.add(featureKey)
-    }
-    setOpenDropdowns(newOpen)
-  }
 
   const getFeatureType = (featureName: string): string => {
     if (featureName.toLowerCase().includes('passive') || featureName.includes('(X)')) return 'Passive'
@@ -177,223 +156,17 @@ HP: ${monster.stats.hitpoints} | Stress: ${monster.stats.stress}`
   }
 
   const renderMonsterCard = (monster: GeneratedMonster, index?: number) => {
-    const availableFeatures = getAvailableFeatures(monster.type as MonsterType)
-    
     return (
-      <div key={monster.id} className="relative fantasy-card bg-background/50 border-2 border-accent/30 p-3 sm:p-4 md:p-6 w-full max-w-[calc(100vw-2rem)] sm:max-w-md overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4 sm:mb-6">
-          <div className="flex flex-col w-full">
-            <div className="flex w-full items-center justify-between gap-2 mb-1">
-              <input
-                type="text"
-                value={monster.name}
-                onChange={(e) => handleMonsterNameChange(monster.id, e.target.value)}
-                className="text-lg sm:text-2xl font-bold bg-transparent border-none outline-none text-foreground hover:bg-accent/10 focus:bg-accent/10 px-2 py-1 rounded w-fit min-w-[120px] max-w-full"
-                placeholder="Click to edit name"
-              />
-              <div className="flex items-center gap-2">
-                {typeof index === 'number' && (
-                  <div className="bg-accent/20 text-accent px-2 sm:px-3 py-1 rounded-full font-bold text-sm sm:text-base whitespace-nowrap">
-                    #{index + 1}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="text-accent font-semibold ml-2 text-sm sm:text-base">
-              {monster.type}, Tier {monster.tier}
-            </div>
-          </div>
-        </div>
-
-        {/* Stats */}
-        <div className="mb-4 sm:mb-6 space-y-2 sm:space-y-3">
-          {/* Row 1: DIFFICULTY, HP, STRESS */}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            <div className="bg-gradient-to-br from-purple-900/20 to-purple-950/20 border border-green-500/30 p-1.5 sm:p-2 rounded-xl text-center">
-              <div className="text-[10px] sm:text-xs text-accent uppercase font-semibold tracking-wide mb-0.5">DIFFICULTY</div>
-              <div className="font-bold text-base sm:text-lg text-foreground">{monster.stats.difficulty}</div>
-            </div>
-            
-            <div className="bg-gradient-to-br from-purple-900/20 to-purple-950/20 border border-green-500/30 p-1.5 sm:p-2 rounded-xl text-center">
-              <div className="text-[10px] sm:text-xs text-accent uppercase font-semibold tracking-wide mb-0.5">HP</div>
-              <div className="font-bold text-base sm:text-lg text-foreground">{monster.stats.hitpoints}</div>
-            </div>
-            
-            <div className="bg-gradient-to-br from-purple-900/20 to-purple-950/20 border border-green-500/30 p-1.5 sm:p-2 rounded-xl text-center">
-              <div className="text-[10px] sm:text-xs text-accent uppercase font-semibold tracking-wide mb-0.5">STRESS</div>
-              <div className="font-bold text-base sm:text-lg text-foreground">{monster.stats.stress}</div>
-            </div>
-          </div>
-
-          {/* Row 2: THRESHOLD (Full Width) */}
-          <div className="grid grid-cols-1">
-            <div className="bg-gradient-to-br from-purple-900/20 to-purple-950/20 border border-purple-500/30 p-1.5 sm:p-2 rounded-xl text-center">
-              <div className="text-[10px] sm:text-xs text-accent uppercase font-semibold tracking-wide mb-1">THRESHOLD</div>
-              <div className="text-xs text-foreground">
-                {monster.stats.threshold === "N/A" ? (
-                  <span className="text-sm sm:text-lg text-muted-foreground">No Threshold (Dies in one hit)</span>
-                ) : (
-                  <>
-                    <span className="text-foreground text-[10px] sm:text-sm font-light italic">Minor</span>
-                    <span className="text-foreground text-sm sm:text-base mx-1 sm:mx-2 font-light"> | </span>
-                    <span className="text-foreground text-lg sm:text-xl font-bold">{monster.stats.threshold.split(' / ')[0]}</span>
-                    <span className="text-foreground text-sm sm:text-base mx-1 sm:mx-2 font-light"> | </span>
-                    <span className="text-foreground text-[10px] sm:text-sm font-light italic">Major</span>
-                    <span className="text-foreground text-sm sm:text-base mx-1 sm:mx-2 font-light"> | </span>
-                    <span className="text-foreground text-lg sm:text-xl font-bold">{monster.stats.threshold.split(' / ')[1]}</span>
-                    <span className="text-foreground text-sm sm:text-base mx-1  font-light"> | </span>
-                    <span className="text-foreground text-[10px] sm:text-sm font-light italic">Severe</span>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Row 3: ATTACK (1 column), DAMAGE (2 columns) */}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            <div className="flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/20 to-purple-950/20 border border-red-400/30 p-1.5 sm:p-2 rounded-xl text-center">
-              <div className="text-[10px] sm:text-xs text-accent uppercase font-semibold tracking-wide mb-0.5">ATTACK</div>
-              <div className="font-bold text-base sm:text-lg text-foreground"><DiceRoller>{monster.stats.attack}</DiceRoller></div>
-            </div>
-            
-            <div className="flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/20 to-purple-950/20 border border-red-400/30 p-1.5 sm:p-2 rounded-xl text-center col-span-2">
-              <div className="text-[10px] sm:text-xs text-accent uppercase font-semibold tracking-wide mb-0.5">DAMAGE</div>
-              <div className="font-bold text-base sm:text-lg text-foreground"><DiceRoller className="text-2xl">{monster.stats.damage}</DiceRoller></div>
-            </div>
-          </div>
-        </div>
-
-        {/* Features */}
-        <div className="mb-4 sm:mb-6">
-          <h4 className="text-base sm:text-lg font-bold text-foreground mb-2 sm:mb-3">Features:</h4>
-          <div className="space-y-2">
-            {monster.selectedFeatures
-              .map((feature, originalIndex) => ({ feature, originalIndex }))
-              .sort((a, b) => {
-                const typeA = getFeatureType(a.feature.name)
-                const typeB = getFeatureType(b.feature.name)
-                const typeOrder: { [key: string]: number } = { 'Passive': 0, 'Action': 1, 'Reaction': 2 }
-                return typeOrder[typeA] - typeOrder[typeB]
-              })
-              .map(({ feature, originalIndex }) => {
-              const featureKey = `${monster.id}-${originalIndex}`
-              const isExpanded = expandedFeatures.has(featureKey)
-              const isDropdownOpen = openDropdowns.has(featureKey)
-              const featureType = getFeatureType(feature.name)
-              
-              return (
-                <div key={originalIndex} className="group bg-muted/20 rounded-md border border-accent/20 relative">
-                  <div className="flex items-center p-3 hover:bg-accent/5 transition-colors">
-                    <span 
-                      className={`text-xs px-2 py-1 rounded-full font-semibold mr-2 ${
-                        featureType === 'Action' ? 'bg-blue-500/20 text-blue-300' :
-                        featureType === 'Reaction' ? 'bg-red-500/20 text-red-300' :
-                        'bg-gray-500/20 text-gray-300'
-                      }`}
-                    >
-                      {featureType}
-                    </span>
-                    
-                    {/* Custom Dropdown Container */}
-                    <div className="flex items-center flex-1 relative">
-                      {/* Clickable Area */}
-                      <div
-                        onClick={() => toggleDropdown(featureKey)}
-                        className="flex items-center cursor-pointer"
-                        data-dropdown-trigger={featureKey}
-                      >
-                        <span className="text-accent font-semibold text-xs sm:text-sm">
-                          {feature.name}
-                        </span>
-                        <div className="ml-1">
-                          <ChevronDown className="h-4 w-4 text-accent font-semibold" />
-                        </div>
-                      </div>
-                      
-                      {/* Dropdown Options */}
-                      {isDropdownOpen && (
-                        <>
-                          {/* Backdrop */}
-                          <div
-                            className="fixed inset-0 z-40"
-                            onClick={() => setOpenDropdowns(new Set())}
-                          />
-                          
-                          {/* Dropdown Menu */}
-                          <div className="absolute bottom-full left-0 z-[60] bg-background border border-accent/30 rounded-lg shadow-xl min-w-48 max-h-48 overflow-y-auto mb-1">
-                            {availableFeatures.map((availableFeature, idx) => (
-                              <div
-                                key={idx}
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  handleFeatureChange(monster.id, originalIndex, availableFeature)
-                                  setOpenDropdowns(new Set())
-                                }}
-                                className={`px-3 py-2 text-sm cursor-pointer transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                                  availableFeature.name === feature.name
-                                    ? 'bg-accent/20 text-accent font-semibold'
-                                    : 'text-foreground hover:bg-accent/10'
-                                }`}
-                              >
-                                {availableFeature.name}
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center gap-2 ml-2 flex-1 justify-end">
-                      <button
-                        onClick={() => toggleFeatureExpansion(featureKey)}
-                        className="text-muted-foreground hover:text-accent transition-colors flex items-center text-right"
-                      >
-                        {isExpanded ? (
-                          <ChevronDown className="h-5 w-5" />
-                        ) : (
-                          <ChevronRight className="h-5 w-5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className={`transition-transform duration-300 ease-in-out overflow-hidden ${
-                    isExpanded ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
-                  }`}>
-                    <div className="px-3 pb-3 border-t border-accent/10">
-                      <p className="text-sm text-muted-foreground leading-relaxed mt-2">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Floating Action Bar */}
-        <div className="bg-transparent pt-1 flex items-center gap-2">
-          <div className="flex items-center gap-2 flex-1">
-            <button
-              onClick={() => handleExportSingle(monster)}
-              className="flex-1 bg-accent hover:bg-accent/80 text-background font-semibold py-2.5 sm:py-2 px-3 rounded text-sm transition-colors min-h-[44px] sm:min-h-0"
-            >
-              Export
-            </button>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleGenerate}
-              className="bg-transparent hover:bg-muted/80 text-foreground font-semibold py-2.5 sm:py-2 px-3 rounded text-sm transition-colors min-h-[44px] sm:min-h-0"
-            >
-              <span className="text-base sm:text-lg hover:scale-105 transition-transform duration-300 inline-block">🔄</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <MonsterStatBlock
+        key={monster.id}
+        monster={monster}
+        variant="builder"
+        onNameChange={handleMonsterNameChange}
+        onFeatureChange={handleFeatureChange}
+        onExport={handleExportSingle}
+        onRegenerate={handleGenerate}
+        className="w-full max-w-[calc(100vw-2rem)] sm:max-w-md"
+      />
     )
   }
 
@@ -406,7 +179,7 @@ HP: ${monster.stats.hitpoints} | Stress: ${monster.stats.stress}`
         </p>
       </div>
       
-      <FantasyCard variant="default" className="p-0 sm:p-6">
+      <FantasyCard variant="default" className="p-0 sm:p-6 max-w-[65vw] mx-auto">
         <FantasyCardContent>
           {/* Generation Controls - Redesigned */}
           <div className="bg-muted/20 p-6 rounded-lg mb-2 relative" role="region" aria-labelledby="generation-controls-heading">

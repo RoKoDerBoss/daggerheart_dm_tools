@@ -5,6 +5,7 @@ import LootGeneratorComponent from '@/components/tools/LootGeneratorComponent'
 import BattlePointsCalculatorComponent from '@/components/tools/BattlePointsCalculatorComponent'
 import FearTrackerComponent from '@/components/tools/FearTrackerComponent'
 import MonsterBuilderComponent from '@/components/tools/MonsterBuilderComponent'
+import EncounterBuilderComponent from '@/components/tools/EncounterBuilderComponent'
 import { Card, CardContent } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -34,6 +35,8 @@ export default async function ToolPage({ params }: ToolPageProps) {
         return <FearTrackerComponent />
       case 'MonsterBuilderComponent':
         return <MonsterBuilderComponent />
+      case 'EncounterBuilderComponent':
+        return <EncounterBuilderComponent />
       default:
         return (
           <Card className="fantasy">
@@ -59,7 +62,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
   return (
     <ToolLayout currentToolId={toolName}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="max-w-[1075px] mx-auto">
+        <div className="max-w-[90vw] mx-auto">
           {/* Tool Interface - Prioritized at top */}
           {getToolComponent()}
 

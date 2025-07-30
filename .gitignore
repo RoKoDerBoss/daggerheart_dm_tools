@@ -39,6 +39,10 @@ next-env.d.ts
 /reports
 /tasks
 .cursor
+.cursorrules
+.claude
+CLAUDE.md
+.bmad-core
 
 # Local Netlify folder
 .netlify
